@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LectuRangers — Plataforma de Lectura Gamificada</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   CSS CUSTOM PROPERTIES
+   ═══════════════════════════════════════════════════ */
+:root {
+  --bg: #FFFAF3;
+  --bg-warm: #FFF5E9;
+  --bg-card: #FFFFFF;
+  --primary: #FF6D3F;
+  --primary-soft: #FF8A65;
+  --primary-glow: rgba(255,109,63,0.12);
+  --teal: #26C6A0;
+  --teal-soft: #6EDCBE;
+  --purple: #8B6CEF;
+  --purple-soft: #B09EF7;
+  --pink: #F06292;
+  --gold: #FFB300;
+  --gold-light: #FFD54F;
+  --green: #66BB6A;
+  --red: #EF5350;
+  --sky: #42A5F5;
+  --text: #2A1F3D;
+  --text-mid: #5C4D73;
+  --text-soft: #9689A8;
+  --border: #EDE7F6;
+  --shadow-s: 0 2px 12px rgba(42,31,61,0.06);
+  --shadow-m: 0 6px 24px rgba(42,31,61,0.1);
+  --shadow-l: 0 12px 48px rgba(42,31,61,0.14);
+  --r-s: 14px;
+  --r-m: 20px;
+  --r-l: 28px;
+  --r-xl: 36px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+h1,h2,h3,h4,h5{font-family:'Baloo 2',cursive;}
+button{font-family:'Quicksand',sans-serif;cursor:pointer;border:none;outline:none;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-thumb{background:var(--purple-soft);border-radius:10px;}
+
+/* ═══════════════════════════════════════════════════
+   ANIMATED BACKGROUND
+   ═══════════════════════════════════════════════════ */
+.bg-world{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.bg-world i{position:absolute;font-style:normal;animation:drift 25s ease-in-out infinite;opacity:0.08;font-size:60px;}
+.bg-world i:nth-child(1){top:5%;left:8%;animation-duration:22s;}
+.bg-world i:nth-child(2){top:20%;right:12%;animation-duration:28s;animation-delay:3s;}
+.bg-world i:nth-child(3){bottom:15%;left:15%;animation-duration:26s;animation-delay:5s;}
+.bg-world i:nth-child(4){top:60%;right:8%;animation-duration:30s;animation-delay:2s;}
+.bg-world i:nth-child(5){bottom:5%;right:30%;animation-duration:24s;animation-delay:7s;}
+.bg-world i:nth-child(6){top:40%;left:40%;animation-duration:20s;animation-delay:4s;}
+@keyframes drift{
+  0%,100%{transform:translate(0,0) rotate(0deg);}
+  33%{transform:translate(25px,-30px) rotate(10deg);}
+  66%{transform:translate(-20px,20px) rotate(-8deg);}
+}
+
+/* ═══════════════════════════════════════════════════
+   LOGIN SCREEN
+   ═══════════════════════════════════════════════════ */
+.login-screen{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(140deg,#FF9A76 0%,#FECFAC 30%,#FFE0B2 60%,#FFF8E1 100%);
+  transition:opacity 0.5s,visibility 0.5s;
+}
+.login-screen.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.login-box{
+  background:var(--bg-card);
+  border-radius:var(--r-xl);
+  padding:48px 40px;
+  width:420px;max-width:92vw;
+  box-shadow:var(--shadow-l);
+  text-align:center;
+  animation:popIn 0.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn{from{opacity:0;transform:scale(0.85) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.login-box .mascot{font-size:72px;margin-bottom:8px;display:block;animation:bounce 2s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.login-box h1{font-size:32px;color:var(--primary);margin-bottom:4px;}
+.login-box h1 span{color:var(--gold);}
+.login-box .subtitle{color:var(--text-soft);font-size:14px;margin-bottom:28px;font-weight:600;}
+.login-tabs{display:flex;gap:4px;background:var(--bg-warm);border-radius:50px;padding:4px;margin-bottom:24px;}
+.login-tab{flex:1;padding:10px;border-radius:50px;font-weight:700;font-size:14px;background:transparent;color:var(--text-mid);transition:all 0.3s;}
+.login-tab.active{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(255,109,63,0.3);}
+.form-group{margin-bottom:16px;text-align:left;}
+.form-group label{display:block;font-weight:700;font-size:13px;color:var(--text-mid);margin-bottom:6px;}
+.form-group input, .form-group select{
+  width:100%;padding:12px 16px;
+  border:2px solid var(--border);
+  border-radius:var(--r-s);
+  font-family:'Quicksand',sans-serif;
+  font-size:15px;font-weight:600;
+  color:var(--text);
+  background:var(--bg);
+  transition:border-color 0.3s;
+}
+.form-group input:focus, .form-group select:focus{border-color:var(--primary);outline:none;}
+.form-group input::placeholder{color:var(--text-soft);}
+.avatar-picker{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0;}
+.avatar-opt{
+  width:48px;height:48px;font-size:28px;
+  border-radius:50%;border:3px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.2s;background:var(--bg);
+}
+.avatar-opt:hover{border-color:var(--purple-soft);transform:scale(1.1);}
+.avatar-opt.selected{border-color:var(--primary);background:var(--primary-glow);transform:scale(1.15);}
+.login-btn{
+  width:100%;padding:14px;
+  border-radius:50px;
+  font-family:'Baloo 2',cursive;
+  font-size:18px;font-weight:700;
+  color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--gold));
+  box-shadow:0 6px 20px rgba(255,109,63,0.35);
+  transition:all 0.3s;
+  margin-top:8px;
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,109,63,0.45);}
+.login-error{color:var(--red);font-size:13px;font-weight:700;margin-top:8px;display:none;}
+
+/* ═══════════════════════════════════════════════════
+   APP SHELL
+   ═══════════════════════════════════════════════════ */
+.app{position:relative;z-index:1;display:none;}
+.app.visible{display:block;}
+
+/* HEADER */
+.hdr{
+  background:linear-gradient(135deg,#FF7043 0%,#FFB74D 60%,#FFD54F 100%);
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 20px rgba(255,112,67,0.3);
+}
+.hdr-inner{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;}
+.hdr-logo{display:flex;align-items:center;gap:10px;}
+.hdr-logo-icon{width:44px;height:44px;background:rgba(255,255,255,0.25);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid rgba(255,255,255,0.3);backdrop-filter:blur(6px);}
+.hdr-logo-text{font-family:'Baloo 2',cursive;font-size:24px;font-weight:800;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,0.12);}
+.hdr-logo-text b{color:#FFF9C4;}
+.hdr-pills{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.pill{
+  background:rgba(255,255,255,0.22);
+  backdrop-filter:blur(6px);
+  border:1.5px solid rgba(255,255,255,0.3);
+  border-radius:50px;padding:5px 14px;
+  display:flex;align-items:center;gap:6px;
+  color:#fff;font-weight:700;font-size:13px;
+}
+.hdr-user{display:flex;align-items:center;gap:10px;}
+.hdr-user-name{color:#fff;font-weight:700;font-size:14px;}
+.hdr-avatar{
+  width:40px;height:40px;border-radius:50%;
+  border:3px solid rgba(255,255,255,0.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;cursor:pointer;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  transition:transform 0.2s;
+}
+.hdr-avatar:hover{transform:scale(1.1);}
+.logout-btn{
+  background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.3);
+  border-radius:50px;padding:5px 12px;color:#fff;font-weight:700;font-size:12px;
+  cursor:pointer;transition:background 0.2s;
+}
+.logout-btn:hover{background:rgba(255,255,255,0.35);}
+
+/* NAV */
+.nav{max-width:1200px;margin:0 auto;padding:18px 20px 0;display:flex;gap:6px;overflow-x:auto;}
+.nav-t{
+  padding:9px 18px;border-radius:50px;
+  font-family:'Baloo 2',cursive;font-weight:600;font-size:14px;
+  background:var(--bg-card);color:var(--text-mid);
+  box-shadow:var(--shadow-s);transition:all 0.3s;white-space:nowrap;
+}
+.nav-t:hover{transform:translateY(-2px);box-shadow:var(--shadow-m);}
+.nav-t.on{background:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(255,109,63,0.35);}
+
+/* MAIN */
+.mn{max-width:1200px;margin:0 auto;padding:22px 20px 40px;}
+
+/* SECTIONS */
+.sec{display:none;animation:fadeUp 0.4s ease;}
+.sec.on{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.sec-title{font-size:20px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+
+/* ─── WELCOME BANNER ─── */
+.wb{
+  background:linear-gradient(135deg,#43A047,#66BB6A,#81C784);
+  border-radius:var(--r-xl);padding:32px 36px;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  margin-bottom:24px;position:relative;overflow:hidden;
+  box-shadow:0 10px 36px rgba(67,160,71,0.3);
+}
+.wb::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5C20 16.9 17.1 14 13.5 14S7 16.9 7 20.5 9.9 27 13.5 27 20 24.1 20 20.5zM33 20.5c0-3.6-2.9-6.5-6.5-6.5S20 16.9 20 20.5s2.9 6.5 6.5 6.5S33 24.1 33 20.5z' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/svg%3E");}
+.wb-left{position:relative;z-index:1;flex:1;}
+.wb-left h2{font-size:26px;margin-bottom:6px;}
+.wb-left p{opacity:0.92;font-size:14px;line-height:1.5;max-width:420px;}
+.wb-right{position:relative;z-index:1;display:flex;gap:12px;}
+.wb-stat{background:rgba(255,255,255,0.2);backdrop-filter:blur(6px);border-radius:var(--r-m);padding:14px 20px;text-align:center;border:1.5px solid rgba(255,255,255,0.25);}
+.wb-stat .n{font-family:'Baloo 2',cursive;font-size:36px;font-weight:800;line-height:1;}
+.wb-stat .l{font-size:12px;opacity:0.85;margin-top:2px;}
+
+/* XP BAR */
+.xp-box{background:var(--bg-card);border-radius:var(--r-l);padding:24px;box-shadow:var(--shadow-s);margin-bottom:24px;}
+.xp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.xp-top h3{font-size:17px;}
+.xp-lvl{background:linear-gradient(135deg,var(--gold),#FF8F00);color:#fff;font-weight:800;font-size:12px;padding:4px 14px;border-radius:50px;box-shadow:0 3px 10px rgba(255,179,0,0.35);}
+.xp-track{background:#EEEEEE;border-radius:50px;height:26px;overflow:hidden;position:relative;}
+.xp-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--primary),var(--gold));transition:width 1s cubic-bezier(0.4,0,0.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-size:11px;font-weight:800;color:#fff;min-width:50px;position:relative;}
+.xp-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);animation:shine 2.5s infinite;}
+@keyframes shine{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+.xp-info{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--text-soft);font-weight:700;}
+
+/* ACTIVITY GRID */
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-bottom:28px;}
+.ac{
+  background:var(--bg-card);border-radius:var(--r-l);padding:24px;
+  box-shadow:var(--shadow-s);cursor:pointer;
+  transition:all 0.35s cubic-bezier(0.4,0,0.2,1);
+  border:2px solid transparent;position:relative;overflow:hidden;
+}
+.ac:hover{transform:translateY(-5px);box-shadow:var(--shadow-l);border-color:var(--primary-soft);}
+.ac-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:14px;}
+.ac h3{font-size:16px;margin-bottom:6px;}
+.ac p{font-size:12px;color:var(--text-mid);line-height:1.5;margin-bottom:14px;}
+.ac-foot{display:flex;justify-content:space-between;align-items:center;}
+.ac-xp{font-weight:800;font-size:13px;color:var(--gold);display:flex;align-items:center;gap:3px;}
+.ac-diff{font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;}
+.d-easy{background:#E8F5E9;color:#2E7D32;}
+.d-med{background:#FFF8E1;color:#F57F17;}
+.d-hard{background:#FCE4EC;color:#C62828;}
+.ac.done::after{content:'✅';position:absolute;top:12px;right:12px;font-size:20px;}
+.ac.locked{opacity:0.45;pointer-events:none;}
+.ac.locked::before{content:'🔒';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:36px;z-index:2;}
+.ac-cat{display:inline-block;font-size:10px;font-weight:800;padding:2px 10px;border-radius:50px;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;}
+
+/* CATEGORY FILTER */
+.cat-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.cat-btn{padding:7px 16px;border-radius:50px;font-size:13px;font-weight:700;background:var(--bg-card);color:var(--text-mid);box-shadow:var(--shadow-s);transition:all 0.2s;}
+.cat-btn:hover{transform:translateY(-1px);}
+.cat-btn.on{background:var(--purple);color:#fff;box-shadow:0 4px 12px rgba(139,108,239,0.3);}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;z-index:1000;background:rgba(42,31,61,0.55);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:20px;}
+.mo.open{display:flex;}
+.mo-box{background:var(--bg-card);border-radius:var(--r-xl);max-width:700px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-l);animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+.mo-hdr{padding:24px 28px 18px;display:flex;justify-content:space-between;align-items:flex-start;}
+.mo-hdr h2{font-size:22px;}
+.mo-x{width:34px;height:34px;border-radius:50%;background:#F5F0FA;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.mo-x:hover{background:#EDE7F6;transform:rotate(90deg);}
+.mo-body{padding:0 28px 28px;}
+
+.rd-text{
+  background:linear-gradient(135deg,#FFF8E1,#FFF3E0);
+  border-radius:var(--r-m);padding:22px;
+  font-size:17px;line-height:2;color:var(--text);
+  margin-bottom:22px;border-left:5px solid var(--primary);
+  position:relative;
+}
+.rd-text::before{content:'📖';position:absolute;top:-10px;left:-10px;font-size:22px;}
+.q-block{background:#F3F0FF;border-radius:var(--r-m);padding:22px;margin-bottom:14px;}
+.q-block h4{font-size:15px;color:var(--purple);margin-bottom:12px;}
+.opts{display:flex;flex-direction:column;gap:8px;}
+.opt{
+  padding:11px 16px;border-radius:var(--r-s);
+  border:2px solid #E8E3F0;background:#fff;
+  font-size:14px;font-weight:600;
+  transition:all 0.25s;text-align:left;
+}
+.opt:hover{border-color:var(--purple);background:#F8F5FF;transform:translateX(3px);}
+.opt.pick{border-color:var(--purple);background:#EDE7F6;font-weight:800;}
+.opt.ok{border-color:var(--green);background:#E8F5E9;color:#2E7D32;animation:popOk 0.4s;}
+.opt.no{border-color:var(--red);background:#FFEBEE;color:#C62828;animation:shake 0.4s;}
+@keyframes popOk{50%{transform:scale(1.02);}}
+@keyframes shake{25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+.fb{display:none;padding:12px 16px;border-radius:var(--r-s);font-weight:700;font-size:14px;margin-top:12px;text-align:center;}
+.fb.show{display:block;animation:fadeUp 0.3s;}
+.fb.ok{background:#C8E6C9;color:#2E7D32;}
+.fb.bad{background:#FFCDD2;color:#C62828;}
+.sub-btn{
+  width:100%;padding:14px;border-radius:var(--r-m);
+  font-family:'Baloo 2',cursive;font-size:17px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--gold));
+  box-shadow:0 6px 20px rgba(255,109,63,0.3);transition:all 0.3s;margin-top:18px;
+}
+.sub-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,109,63,0.4);}
+.sub-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* REWARD */
+.rw{display:none;position:fixed;inset:0;z-index:2000;background:rgba(42,31,61,0.65);backdrop-filter:blur(6px);align-items:center;justify-content:center;}
+.rw.show{display:flex;}
+.rw-box{background:var(--bg-card);border-radius:var(--r-xl);padding:44px;text-align:center;animation:popIn 0.6s cubic-bezier(0.34,1.56,0.64,1);box-shadow:var(--shadow-l);max-width:360px;}
+.rw-box .star{font-size:64px;margin-bottom:12px;animation:spin 1s ease;}
+@keyframes spin{from{transform:rotate(0) scale(0);}to{transform:rotate(360deg) scale(1);}}
+.rw-box h3{font-size:26px;background:linear-gradient(135deg,var(--primary),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+.rw-box .xpe{font-size:20px;font-weight:800;color:var(--gold);margin-bottom:4px;}
+.rw-box .new-badge{font-size:14px;color:var(--purple);font-weight:700;margin-bottom:8px;}
+.rw-box .msg{color:var(--text-mid);font-size:13px;margin-bottom:18px;}
+.rw-close{padding:11px 32px;border-radius:50px;background:linear-gradient(135deg,var(--primary),var(--gold));color:#fff;font-family:'Baloo 2',cursive;font-size:15px;font-weight:700;transition:transform 0.2s;}
+.rw-close:hover{transform:scale(1.05);}
+
+/* BADGES */
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;}
+.badge{background:var(--bg-card);border-radius:var(--r-l);padding:20px 14px;text-align:center;box-shadow:var(--shadow-s);transition:all 0.3s;}
+.badge:hover{transform:translateY(-3px);box-shadow:var(--shadow-m);}
+.badge .bi{font-size:44px;display:block;margin-bottom:8px;}
+.badge.lk .bi{filter:grayscale(1) opacity(0.25);}
+.badge h4{font-size:13px;margin-bottom:2px;}
+.badge p{font-size:10px;color:var(--text-soft);}
+.badge.lk h4,.badge.lk p{opacity:0.35;}
+
+/* LEADERBOARD */
+.lb-card{background:var(--bg-card);border-radius:var(--r-l);box-shadow:var(--shadow-s);overflow:hidden;}
+.lb-hdr{background:linear-gradient(135deg,var(--purple),#5C3FBF);padding:22px;color:#fff;text-align:center;}
+.lb-hdr h3{font-size:20px;}
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 22px;transition:background 0.2s;}
+.lb-row:hover{background:#F8F5FF;}
+.lb-row.me{background:#FFF3E0;}
+.lb-rk{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#F5F0FA;color:var(--text-mid);}
+.lb-row:nth-child(1) .lb-rk{background:linear-gradient(135deg,#FFD700,#FFA000);color:#fff;}
+.lb-row:nth-child(2) .lb-rk{background:linear-gradient(135deg,#BDBDBD,#9E9E9E);color:#fff;}
+.lb-row:nth-child(3) .lb-rk{background:linear-gradient(135deg,#CD7F32,#A1661B);color:#fff;}
+.lb-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.lb-nm{flex:1;font-weight:700;font-size:14px;}
+.lb-xp{font-weight:800;color:var(--gold);font-size:13px;}
+
+/* STATS */
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.st{background:var(--bg-card);border-radius:var(--r-l);padding:22px;text-align:center;box-shadow:var(--shadow-s);transition:transform 0.3s;}
+.st:hover{transform:translateY(-3px);}
+.st .si{font-size:32px;margin-bottom:8px;}
+.st .sv{font-family:'Baloo 2',cursive;font-size:28px;color:var(--primary);}
+.st .sl{font-size:12px;color:var(--text-soft);font-weight:700;margin-top:2px;}
+
+/* CONFETTI */
+.conf{position:fixed;z-index:3000;width:10px;height:10px;pointer-events:none;animation:confDrop 2s ease-out forwards;}
+@keyframes confDrop{0%{opacity:1;transform:translateY(0) rotate(0);}100%{opacity:0;transform:translateY(100vh) rotate(720deg);}}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .hdr-inner{padding:10px 14px;}
+  .hdr-logo-text{font-size:20px;}
+  .pill{padding:4px 10px;font-size:11px;}
+  .wb{flex-direction:column;padding:24px;gap:16px;}
+  .wb-right{flex-direction:row;}
+  .mn{padding:16px 14px;}
+  .ag{grid-template-columns:1fr;}
+  .nav{padding:14px 14px 0;}
+  .login-box{padding:36px 24px;}
+  .hdr-user-name{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-world">
+  <i>📚</i><i>⭐</i><i>🌈</i><i>🦋</i><i>🌻</i><i>🚀</i>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LOGIN SCREEN
+     ═══════════════════════════════════════════ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <span class="mascot">📚</span>
+    <h1>Lectu<span>Rangers</span></h1>
+    <p class="subtitle">¡La aventura de leer comienza aquí!</p>
+
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchLoginTab('login')">Entrar</button>
+      <button class="login-tab" onclick="switchLoginTab('register')">Registrarse</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>👤 Tu nombre de usuario</label>
+        <input type="text" id="loginUser" placeholder="Escribe tu nombre..." autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>🔑 Tu contraseña secreta</label>
+        <input type="password" id="loginPass" placeholder="Tu clave mágica...">
+      </div>
+      <button class="login-btn" onclick="doLogin()">🚀 ¡Entrar a leer!</button>
+      <p class="login-error" id="loginError"></p>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label>👤 Elige tu nombre de usuario</label>
+        <input type="text" id="regUser" placeholder="Tu nombre de Ranger..." autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>📝 Tu nombre completo</label>
+        <input type="text" id="regName" placeholder="Nombre y apellido...">
+      </div>
+      <div class="form-group">
+        <label>🔑 Crea tu contraseña secreta</label>
+        <input type="password" id="regPass" placeholder="Mínimo 4 letras...">
+      </div>
+      <div class="form-group">
+        <label>🎭 Elige tu avatar</label>
+        <div class="avatar-picker" id="avatarPicker"></div>
+      </div>
+      <button class="login-btn" onclick="doRegister()">✨ ¡Crear mi cuenta!</button>
+      <p class="login-error" id="regError"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APP
+     ═══════════════════════════════════════════ -->
+<div class="app" id="app">
+  <header class="hdr">
+    <div class="hdr-inner">
+      <div class="hdr-logo">
+        <div class="hdr-logo-icon">📚</div>
+        <div class="hdr-logo-text">Lectu<b>Rangers</b></div>
+      </div>
+      <div class="hdr-pills">
+        <div class="pill">⭐ <span id="hXP">0</span> XP</div>
+        <div class="pill">🔥 <span id="hStreak">0</span> días</div>
+        <div class="pill">🏅 Nivel <span id="hLvl">1</span></div>
+      </div>
+      <div class="hdr-user">
+        <span class="hdr-user-name" id="hName"></span>
+        <div class="hdr-avatar" id="hAvatar" onclick="goTab('perfil')">🧒</div>
+        <button class="logout-btn" onclick="doLogout()">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav" id="navBar"></nav>
+
+  <main class="mn">
+    <!-- INICIO -->
+    <section class="sec on" id="s-inicio">
+      <div class="wb">
+        <div class="wb-left">
+          <h2 id="wbGreeting">¡Hola, Ranger! 🌟</h2>
+          <p>Cada lectura es una aventura nueva. ¡Completa actividades, gana puntos y conviértete en el mejor lector de tu clase!</p>
+        </div>
+        <div class="wb-right">
+          <div class="wb-stat"><div class="n" id="wbStreak">🔥 0</div><div class="l">Días de racha</div></div>
+          <div class="wb-stat"><div class="n" id="wbDone">0</div><div class="l">Lecturas hechas</div></div>
+        </div>
+      </div>
+      <div class="xp-box">
+        <div class="xp-top"><h3>⚡ Tu Progreso</h3><span class="xp-lvl" id="xpBadge">Nivel 1</span></div>
+        <div class="xp-track"><div class="xp-fill" id="xpBar" style="width:0%">0%</div></div>
+        <div class="xp-info"><span id="xpCur">0 XP</span><span>Siguiente: <span id="xpNext">100</span> XP</span></div>
+      </div>
+      <h3 class="sec-title">🚀 Actividades Recomendadas</h3>
+      <div class="ag" id="homeGrid"></div>
+    </section>
+
+    <!-- ACTIVIDADES -->
+    <section class="sec" id="s-actividades">
+      <h3 class="sec-title">📖 Todas las Actividades</h3>
+      <div class="cat-filter" id="catFilter"></div>
+      <div class="ag" id="allGrid"></div>
+    </section>
+
+    <!-- LOGROS -->
+    <section class="sec" id="s-logros">
+      <h3 class="sec-title">🏆 Insignias y Logros</h3>
+      <div class="bg-grid" id="badgeGrid"></div>
+    </section>
+
+    <!-- RANKING -->
+    <section class="sec" id="s-ranking">
+      <div class="lb-card">
+        <div class="lb-hdr"><h3>👑 Tabla de Líderes</h3></div>
+        <div id="lbList"></div>
+      </div>
+    </section>
+
+    <!-- PERFIL -->
+    <section class="sec" id="s-perfil">
+      <h3 class="sec-title">📊 Mis Estadísticas</h3>
+      <div class="st-grid" id="stGrid"></div>
+      <h3 class="sec-title" style="margin-top:10px;">📅 Historial</h3>
+      <div id="histList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="mo" id="modal">
+  <div class="mo-box">
+    <div class="mo-hdr"><h2 id="moTitle">Actividad</h2><button class="mo-x" onclick="closeMo()">✕</button></div>
+    <div class="mo-body" id="moBody"></div>
+  </div>
+</div>
+
+<!-- REWARD -->
+<div class="rw" id="reward">
+  <div class="rw-box">
+    <div class="star">⭐</div>
+    <h3 id="rwTitle">¡Excelente!</h3>
+    <div class="xpe" id="rwXP">+25 XP</div>
+    <div class="new-badge" id="rwBadge" style="display:none;"></div>
+    <p class="msg" id="rwMsg"></p>
+    <button class="rw-close" onclick="closeRw()">¡Genial! 🎉</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   LEVELS
+   ═══════════════════════════════════════════════════════ */
+const LEVELS=[
+  {name:'Explorador',xp:0,next:100},
+  {name:'Lector Curioso',xp:100,next:250},
+  {name:'Aventurero de Letras',xp:250,next:450},
+  {name:'Detective de Cuentos',xp:450,next:700},
+  {name:'Héroe del Cuento',xp:700,next:1000},
+  {name:'Sabio de las Palabras',xp:1000,next:1400},
+  {name:'Maestro Lector',xp:1400,next:1900},
+  {name:'Leyenda Ranger',xp:1900,next:99999}
+];
+
+/* ═══════════════════════════════════════════════════════
+   ACTIVITIES — 15 LECTURAS para 1er grado
+   Enfoque: comprensión literal, inferencial y crítica
+   ═══════════════════════════════════════════════════════ */
+const ACTS=[
+  // ─── CATEGORÍA: ANIMALES ───
+  {id:'a01',cat:'Animales',title:'El gato Tomás',desc:'Un gato naranja que quiere hacer un amigo nuevo.',icon:'🐱',color:'#FF7043',diff:'easy',xp:20,unlock:0,
+   text:'Tomás es un gato de color naranja. Vive en una casa grande con una niña llamada Sofía. A Tomás le gusta dormir en el sol y jugar con una pelota roja. Un día, Tomás encontró un ratón pequeño en el jardín. El ratón estaba asustado. Pero Tomás solo quería ser su amigo. Se sentó cerca del ratón y movió la cola despacio.',
+   qs:[{q:'¿De qué color es el gato Tomás?',o:['Negro','Naranja','Blanco','Gris'],c:1},
+       {q:'¿Cómo se llama la niña que vive con Tomás?',o:['María','Lucía','Sofía','Ana'],c:2},
+       {q:'¿Qué quería hacer Tomás con el ratón?',o:['Comérselo','Asustarlo','Ser su amigo','Perseguirlo'],c:2}]},
+
+  {id:'a02',cat:'Animales',title:'La tortuga Marina',desc:'Una tortuga que viaja por el mar buscando su casa.',icon:'🐢',color:'#26A69A',diff:'easy',xp:20,unlock:0,
+   text:'Marina es una tortuga que vive en el mar. Nació en una playa de arena blanca. Cuando era bebé, caminó hasta el agua y empezó a nadar. Marina nada muy despacio, pero no se cansa. Come algas verdes y medusas. Un día, Marina nadó muy lejos y encontró un coral de muchos colores. Decidió que ese sería su nuevo hogar.',
+   qs:[{q:'¿Dónde nació Marina?',o:['En el río','En una playa','En un lago','En una piscina'],c:1},
+       {q:'¿Qué come Marina?',o:['Peces','Arena','Algas y medusas','Frutas'],c:2},
+       {q:'¿Qué encontró Marina cuando nadó muy lejos?',o:['Un barco','Un coral de colores','Otra tortuga','Una isla'],c:1}]},
+
+  {id:'a03',cat:'Animales',title:'El perro Canela',desc:'Un perrito que aprende un truco muy especial.',icon:'🐕',color:'#8D6E63',diff:'easy',xp:20,unlock:0,
+   text:'Canela es un perro pequeño de color café. Vive con la familia López. A Canela le gusta mucho correr en el parque. Su dueño Pablo le enseñó a dar la pata. Canela practicó muchas veces. Al principio no entendía, pero Pablo le daba una galleta cada vez que lo hacía bien. Después de muchos días, Canela aprendió. Ahora da la pata a todos los que llegan a la casa.',
+   qs:[{q:'¿De qué color es Canela?',o:['Blanco','Negro','Café','Gris'],c:2},
+       {q:'¿Qué truco aprendió Canela?',o:['Saltar','Dar la pata','Sentarse','Rodar'],c:1},
+       {q:'¿Qué le daba Pablo a Canela cuando lo hacía bien?',o:['Un juguete','Agua','Una galleta','Un hueso'],c:2}]},
+
+  // ─── CATEGORÍA: NATURALEZA ───
+  {id:'a04',cat:'Naturaleza',title:'La estrella viajera',desc:'Una estrellita baja del cielo a conocer la Tierra.',icon:'⭐',color:'#7E57C2',diff:'easy',xp:25,unlock:0,
+   text:'Una noche, una estrella pequeña decidió bajar del cielo. Quería conocer la Tierra. Primero visitó el mar y vio peces de muchos colores. Después fue al bosque y escuchó cantar a los pájaros. Todo era hermoso. Pero cuando salió el sol, la estrella empezó a perder su brillo. Tuvo que volver al cielo rápidamente. Prometió regresar cada noche para seguir explorando.',
+   qs:[{q:'¿Qué quería conocer la estrella?',o:['La Luna','La Tierra','El Sol','Marte'],c:1},
+       {q:'¿Qué escuchó en el bosque?',o:['El viento','Cantar pájaros','Un río','Truenos'],c:1},
+       {q:'¿Por qué tuvo que volver al cielo?',o:['Tenía miedo','Estaba cansada','Perdía su brillo con el sol','Llovió'],c:2}]},
+
+  {id:'a05',cat:'Naturaleza',title:'El árbol mágico',desc:'Un árbol viejo que guarda un secreto especial.',icon:'🌳',color:'#43A047',diff:'med',xp:35,unlock:1,
+   text:'En el parque del pueblo había un árbol muy grande y viejo. Los niños decían que era mágico porque sus hojas cambiaban de color cada semana. Un día, una niña llamada Lucía se acercó al árbol. Escuchó una voz suave que le dijo: "Si me cuidas, te contaré un secreto." Lucía regó el árbol todos los días durante una semana. El árbol le dijo: "El secreto de la felicidad es ser amable con los demás." Lucía sonrió y abrazó al árbol.',
+   qs:[{q:'¿Qué tenía de especial el árbol?',o:['Era muy alto','Sus hojas cambiaban de color','Tenía frutas','Brillaba de noche'],c:1},
+       {q:'¿Qué hizo Lucía para cuidar el árbol?',o:['Lo pintó','Le cantó','Lo regó todos los días','Lo abrazó'],c:2},
+       {q:'¿Cuál era el secreto del árbol?',o:['Ser fuerte','Ser amable con los demás','Estudiar mucho','Comer sano'],c:1}]},
+
+  {id:'a06',cat:'Naturaleza',title:'La gota de lluvia',desc:'Una gotita de agua que hace un viaje increíble.',icon:'💧',color:'#42A5F5',diff:'med',xp:35,unlock:1,
+   text:'Una gota de lluvia cayó de una nube gris. Primero cayó sobre una hoja verde. Luego resbaló hasta el suelo y entró en la tierra. Viajó por debajo del suelo hasta llegar a un río. El río la llevó hasta el mar. En el mar, el sol la calentó tanto que se convirtió en vapor. Subió al cielo y volvió a ser parte de una nube. La gota estaba lista para viajar otra vez.',
+   qs:[{q:'¿Dónde cayó primero la gota?',o:['En el río','En el mar','Sobre una hoja','En una piedra'],c:2},
+       {q:'¿Qué pasó cuando el sol calentó la gota en el mar?',o:['Se congeló','Se convirtió en vapor','Desapareció','Se hizo grande'],c:1},
+       {q:'¿Qué nos enseña esta historia?',o:['Que el agua se pierde','Que el agua viaja en un ciclo','Que no llueve mucho','Que el mar es grande'],c:1}]},
+
+  // ─── CATEGORÍA: AVENTURAS ───
+  {id:'a07',cat:'Aventuras',title:'El cofre del pirata',desc:'Un mapa misterioso lleva a una sorpresa.',icon:'🏴‍☠️',color:'#FF8F00',diff:'med',xp:35,unlock:1,
+   text:'Pedro encontró un mapa viejo dentro de un libro de la biblioteca. El mapa tenía una X roja dibujada. Pedro siguió las pistas del mapa. Caminó diez pasos al norte, giró a la derecha y caminó cinco pasos más. Llegó al patio de la escuela. Debajo de una piedra grande encontró un cofre pequeño. Dentro del cofre había una nota que decía: "El mayor tesoro es la curiosidad." Pedro entendió que buscar y aprender es la mejor aventura.',
+   qs:[{q:'¿Dónde encontró Pedro el mapa?',o:['En su casa','En la biblioteca','En el parque','En la calle'],c:1},
+       {q:'¿Qué tenía dibujado el mapa?',o:['Un barco','Una estrella','Una X roja','Un árbol'],c:2},
+       {q:'¿Qué decía la nota dentro del cofre?',o:['Había monedas','El tesoro es la curiosidad','Busca otro mapa','Ven mañana'],c:1}]},
+
+  {id:'a08',cat:'Aventuras',title:'La cueva de los ecos',desc:'Dos amigos descubren algo asombroso en una cueva.',icon:'🕳️',color:'#5C6BC0',diff:'med',xp:40,unlock:2,
+   text:'Valentina y Mateo encontraron una cueva en la montaña. Entraron con una linterna. Adentro estaba oscuro y fresco. Mateo gritó "¡Hola!" y escucharon el eco tres veces. Caminaron más adentro y vieron dibujos en las paredes. Eran dibujos de animales hechos hace mucho tiempo. Valentina dijo: "Aquí vivían personas hace miles de años." Los dos amigos se sintieron como exploradores de verdad. Decidieron contarle a su maestra lo que habían encontrado.',
+   qs:[{q:'¿Qué llevaron Valentina y Mateo a la cueva?',o:['Comida','Una linterna','Un mapa','Una cámara'],c:1},
+       {q:'¿Qué vieron en las paredes de la cueva?',o:['Letras','Luces','Dibujos de animales','Agua'],c:2},
+       {q:'¿Quién hizo esos dibujos?',o:['Los niños','Personas de hace miles de años','Animales','Nadie'],c:1}]},
+
+  // ─── CATEGORÍA: VALORES ───
+  {id:'a09',cat:'Valores',title:'La tortuga y la liebre',desc:'Una carrera que enseña una gran lección.',icon:'🐰',color:'#66BB6A',diff:'easy',xp:25,unlock:0,
+   text:'La liebre siempre se burlaba de la tortuga por ser lenta. Un día, la tortuga la retó a una carrera. La liebre corrió muy rápido y decidió dormir una siesta bajo un árbol. Mientras tanto, la tortuga caminó sin parar, despacio pero constante. Cuando la liebre despertó, la tortuga ya estaba cruzando la meta. La liebre corrió con todas sus fuerzas, pero llegó tarde. Todos aplaudieron a la tortuga. La lección fue clara: ser constante es más importante que ser rápido.',
+   qs:[{q:'¿Por qué se burlaba la liebre de la tortuga?',o:['Por ser pequeña','Por ser lenta','Por ser verde','Por ser vieja'],c:1},
+       {q:'¿Qué hizo la liebre durante la carrera?',o:['Se perdió','Comió zanahorias','Durmió una siesta','Se cayó'],c:2},
+       {q:'¿Cuál es la lección de esta historia?',o:['Dormir es bueno','Ser el más rápido gana','Ser constante es lo importante','Las carreras son divertidas'],c:2}]},
+
+  {id:'a10',cat:'Valores',title:'El niño que compartía',desc:'Andrés aprende que compartir trae alegría.',icon:'🤝',color:'#EC407A',diff:'easy',xp:25,unlock:0,
+   text:'Andrés tenía muchos juguetes pero nunca los compartía. Un día fue al parque y vio a un niño sin juguetes sentado solo en una banca. Andrés sintió algo raro en el pecho. Fue a su casa, tomó su pelota favorita y se la dio al niño. El niño sonrió y le dijo: "¿Quieres jugar conmigo?" Jugaron toda la tarde. Andrés entendió que compartir no es perder algo, es ganar un amigo.',
+   qs:[{q:'¿Qué hacía Andrés con sus juguetes al principio?',o:['Los regalaba','Los compartía','Nunca los compartía','Los rompía'],c:2},
+       {q:'¿Qué le dio Andrés al niño del parque?',o:['Un libro','Su pelota favorita','Comida','Un abrazo'],c:1},
+       {q:'¿Qué aprendió Andrés?',o:['Que perder juguetes es malo','Que compartir es ganar un amigo','Que el parque es divertido','Que necesita más juguetes'],c:1}]},
+
+  {id:'a11',cat:'Valores',title:'La palabra mágica',desc:'Sara descubre el poder de decir "gracias".',icon:'✨',color:'#AB47BC',diff:'med',xp:30,unlock:1,
+   text:'La maestra de Sara les dijo que había una palabra mágica que podía hacer felices a los demás. Sara pensó que era un hechizo. La maestra explicó: "La palabra mágica es GRACIAS." Sara decidió probar. Le dijo gracias a su mamá por el desayuno. Su mamá sonrió mucho. Le dijo gracias al señor de la tienda. El señor le regaló un dulce. Le dijo gracias a su amiga por ayudarla. Su amiga la abrazó. Sara descubrió que la palabra gracias sí es mágica porque hace sonreír a todos.',
+   qs:[{q:'¿Cuál era la palabra mágica?',o:['Por favor','Hola','Gracias','Perdón'],c:2},
+       {q:'¿Qué pasó cuando Sara le dijo gracias al señor de la tienda?',o:['Se fue','Le regaló un dulce','Se enojó','No la escuchó'],c:1},
+       {q:'¿Por qué "gracias" es una palabra mágica?',o:['Porque es difícil','Porque hace sonreír a todos','Porque suena bonito','Porque la maestra lo dijo'],c:1}]},
+
+  // ─── CATEGORÍA: FANTASÍA ───
+  {id:'a12',cat:'Fantasía',title:'El robot amigo',desc:'Un robot aprende sobre los sentimientos.',icon:'🤖',color:'#F06292',diff:'med',xp:40,unlock:2,
+   text:'En una ciudad del futuro vivía un robot llamado Bip. Bip hacía todo perfecto: cocinaba, limpiaba y resolvía problemas de matemáticas. Pero no entendía los sentimientos. Un día, vio a una niña llorando en el parque. Bip no sabía qué hacer. Se acercó despacio y se sentó junto a ella sin decir nada. Después de un rato, la niña dejó de llorar y le dijo: "Gracias por acompañarme, Bip." Ese día, Bip aprendió que a veces no se necesitan palabras. Solo estar ahí es suficiente.',
+   qs:[{q:'¿Qué no entendía el robot Bip?',o:['Las matemáticas','Los colores','Los sentimientos','La cocina'],c:2},
+       {q:'¿Qué hizo Bip cuando vio a la niña llorando?',o:['Se fue corriendo','La hizo reír','Se sentó junto a ella en silencio','Llamó a sus papás'],c:2},
+       {q:'¿Qué aprendió Bip?',o:['A cocinar mejor','Que acompañar es importante','Que llorar es malo','Que los robots son mejores'],c:1}]},
+
+  {id:'a13',cat:'Fantasía',title:'El lápiz que cobraba vida',desc:'Un lápiz mágico que dibuja cosas reales.',icon:'✏️',color:'#FF7043',diff:'hard',xp:50,unlock:3,
+   text:'Carolina encontró un lápiz brillante en el suelo de su escuela. Cuando dibujó una mariposa, la mariposa se despegó del papel y empezó a volar. Carolina no lo podía creer. Después dibujó una flor y la flor creció de verdad. Estaba tan emocionada que dibujó un helado gigante. Pero el helado empezó a derretirse por toda la escuela. Carolina aprendió una lección: tener poder es una responsabilidad. Hay que pensar antes de actuar. Dibujó un sol y el helado se secó. Desde ese día, usó el lápiz con mucho cuidado.',
+   qs:[{q:'¿Qué pasó cuando Carolina dibujó una mariposa?',o:['Nada','La mariposa empezó a volar','El papel se rompió','La mariposa cambió de color'],c:1},
+       {q:'¿Qué problema causó el helado gigante?',o:['Se congeló la escuela','Empezó a derretirse por toda la escuela','Todos comieron','Se hizo pequeño'],c:1},
+       {q:'¿Qué lección aprendió Carolina?',o:['Que dibujar es fácil','Que los lápices son caros','Que hay que pensar antes de actuar','Que los helados son ricos'],c:2}]},
+
+  // ─── CATEGORÍA: FAMILIA ───
+  {id:'a14',cat:'Familia',title:'El tesoro del abuelo',desc:'Una carta misteriosa lleva a un descubrimiento especial.',icon:'👴',color:'#FFB300',diff:'hard',xp:50,unlock:3,
+   text:'Martín encontró una carta vieja en el ático de su abuelo. La carta decía: "El verdadero tesoro está donde el sol se esconde al atardecer." Martín buscó en el jardín, en el parque y en la playa. No encontraba nada. Entonces recordó la colina donde siempre veía el atardecer con su abuelo. Subió la colina y encontró una caja pequeña enterrada. Adentro había una foto de Martín y su abuelo sonriendo juntos. Martín lloró de alegría. Entendió que el verdadero tesoro son los momentos que compartimos con las personas que amamos.',
+   qs:[{q:'¿Dónde encontró Martín la carta vieja?',o:['En la cocina','En el ático','En la escuela','En el parque'],c:1},
+       {q:'¿Dónde encontró el tesoro finalmente?',o:['En la playa','En el jardín','En la colina del atardecer','En su cuarto'],c:2},
+       {q:'¿Cuál era el verdadero tesoro?',o:['Monedas de oro','Un juguete antiguo','Los momentos compartidos con su abuelo','Un mapa nuevo'],c:2}]},
+
+  {id:'a15',cat:'Familia',title:'La receta de la abuela',desc:'Cocinar con la abuela es la mejor aventura.',icon:'👵',color:'#D4E157',diff:'med',xp:35,unlock:2,
+   text:'Todos los domingos, Isabella visita a su abuela Rosa. La abuela hace las mejores arepas del mundo. Un domingo, Isabella le pidió que le enseñara la receta. La abuela le dijo: "El ingrediente secreto no está en la cocina." Cocinaron juntas. Isabella mezcló la masa, la abuela la guió con paciencia. Cuando probaron las arepas, estaban deliciosas. Isabella preguntó: "¿Cuál es el ingrediente secreto?" La abuela sonrió y dijo: "El amor. Cuando cocinas con amor y en familia, todo sabe mejor." Isabella nunca olvidó esa lección.',
+   qs:[{q:'¿Qué hace la abuela Rosa muy bien?',o:['Coser','Pintar','Hacer arepas','Cantar'],c:2},
+       {q:'¿Cuál era el ingrediente secreto?',o:['Sal especial','Mantequilla','Queso','El amor'],c:3},
+       {q:'¿Cada cuánto visita Isabella a su abuela?',o:['Cada lunes','Todos los domingos','Los sábados','Una vez al mes'],c:1}]}
+];
+
+/* ═══════════════════════════════════════════════════════
+   BADGES
+   ═══════════════════════════════════════════════════════ */
+const BADGES=[
+  {id:'b01',icon:'📖',name:'Primera Lectura',desc:'Completa 1 actividad',fn:(u)=>u.done.length>=1},
+  {id:'b02',icon:'⭐',name:'Estrella Naciente',desc:'Alcanza 100 XP',fn:(u)=>u.xp>=100},
+  {id:'b03',icon:'📚',name:'Ratón de Biblioteca',desc:'Completa 5 lecturas',fn:(u)=>u.done.length>=5},
+  {id:'b04',icon:'🔥',name:'En Llamas',desc:'3 días de racha',fn:(u)=>u.streak>=3},
+  {id:'b05',icon:'🎯',name:'Puntería Perfecta',desc:'100% en una actividad',fn:(u)=>u.perfects>0},
+  {id:'b06',icon:'🏆',name:'Campeón Nivel 3',desc:'Alcanza nivel 3',fn:(u)=>u.level>=2},
+  {id:'b07',icon:'🌟',name:'Súper Lector',desc:'Alcanza 500 XP',fn:(u)=>u.xp>=500},
+  {id:'b08',icon:'🐱',name:'Amigo Animal',desc:'Completa todas las de Animales',fn:(u)=>ACTS.filter(a=>a.cat==='Animales').every(a=>u.done.includes(a.id))},
+  {id:'b09',icon:'🌳',name:'Explorador Natural',desc:'Completa todas las de Naturaleza',fn:(u)=>ACTS.filter(a=>a.cat==='Naturaleza').every(a=>u.done.includes(a.id))},
+  {id:'b10',icon:'💎',name:'Coleccionista',desc:'Obtén 8 insignias',fn:(u)=>{let c=0;BADGES.forEach(b=>{try{if(b.fn(u))c++}catch(e){}});return c>=8;}},
+  {id:'b11',icon:'🚀',name:'Imparable',desc:'Completa 10 lecturas',fn:(u)=>u.done.length>=10},
+  {id:'b12',icon:'👑',name:'Leyenda Ranger',desc:'Alcanza el nivel máximo',fn:(u)=>u.level>=7}
+];
+
+/* ═══════════════════════════════════════════════════════
+   FAKE LEADERBOARD
+   ═══════════════════════════════════════════════════════ */
+const CLASSMATES=[
+  {name:'Valentina',avatar:'👧',xp:420},
+  {name:'Santiago',avatar:'👦',xp:355},
+  {name:'Isabella',avatar:'👧🏽',xp:310},
+  {name:'Mateo',avatar:'👦🏻',xp:280},
+  {name:'Luciana',avatar:'👧🏻',xp:245},
+  {name:'Sebastián',avatar:'👦🏽',xp:200},
+  {name:'Camila',avatar:'👧🏾',xp:175},
+  {name:'Daniel',avatar:'👦🏾',xp:140},
+  {name:'Mariana',avatar:'👧🏻',xp:110},
+];
+
+const AVATARS=['🧒','👦','👧','👦🏻','👧🏻','👦🏽','👧🏽','👦🏾','👧🏾','🦸','🧑‍🚀','🧑‍🎓'];
+
+/* ═══════════════════════════════════════════════════════
+   STORAGE HELPERS
+   ═══════════════════════════════════════════════════════ */
+function getUsers(){try{return JSON.parse(localStorage.getItem('lr_users'))||{};}catch(e){return {};}}
+function saveUsers(u){localStorage.setItem('lr_users',JSON.stringify(u));}
+function getSession(){return localStorage.getItem('lr_session')||null;}
+function setSession(u){localStorage.setItem('lr_session',u);}
+function clearSession(){localStorage.removeItem('lr_session');}
+
+function getUser(username){
+  const users=getUsers();
+  return users[username]||null;
+}
+function saveUser(username,data){
+  const users=getUsers();
+  users[username]=data;
+  saveUsers(users);
+}
+function newUserData(name,avatar){
+  return {name,avatar,xp:0,level:0,streak:0,done:[],history:[],perfects:0,lastDate:null};
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOGIN / REGISTER
+   ═══════════════════════════════════════════════════════ */
+let currentUser=null;
+let userData=null;
+let selectedAvatar='🧒';
+
+// Render avatar picker
+document.getElementById('avatarPicker').innerHTML=AVATARS.map((a,i)=>
+  `<div class="avatar-opt ${i===0?'selected':''}" onclick="pickAvatar('${a}',this)">${a}</div>`
+).join('');
+
+function pickAvatar(a,el){
+  selectedAvatar=a;
+  document.querySelectorAll('.avatar-opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function switchLoginTab(tab){
+  document.querySelectorAll('.login-tab').forEach((t,i)=>t.classList.toggle('active',i===(tab==='login'?0:1)));
+  document.getElementById('loginForm').style.display=tab==='login'?'block':'none';
+  document.getElementById('registerForm').style.display=tab==='register'?'block':'none';
+  document.getElementById('loginError').style.display='none';
+  document.getElementById('regError').style.display='none';
+}
+
+function doRegister(){
+  const user=document.getElementById('regUser').value.trim().toLowerCase();
+  const name=document.getElementById('regName').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const err=document.getElementById('regError');
+
+  if(!user||!name||!pass){err.textContent='⚠️ Completa todos los campos.';err.style.display='block';return;}
+  if(user.length<3){err.textContent='⚠️ El usuario debe tener al menos 3 letras.';err.style.display='block';return;}
+  if(pass.length<4){err.textContent='⚠️ La contraseña debe tener al menos 4 letras.';err.style.display='block';return;}
+
+  const users=getUsers();
+  if(users[user]){err.textContent='⚠️ Ese nombre de usuario ya existe. Elige otro.';err.style.display='block';return;}
+
+  users[user]={...newUserData(name,selectedAvatar),pass:btoa(pass)};
+  saveUsers(users);
+  setSession(user);
+  startApp(user);
+}
+
+function doLogin(){
+  const user=document.getElementById('loginUser').value.trim().toLowerCase();
+  const pass=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginError');
+
+  if(!user||!pass){err.textContent='⚠️ Escribe tu usuario y contraseña.';err.style.display='block';return;}
+
+  const users=getUsers();
+  if(!users[user]){err.textContent='⚠️ Ese usuario no existe. ¿Quieres registrarte?';err.style.display='block';return;}
+  if(atob(users[user].pass)!==pass){err.textContent='⚠️ Contraseña incorrecta. Intenta de nuevo.';err.style.display='block';return;}
+
+  setSession(user);
+  startApp(user);
+}
+
+function doLogout(){
+  clearSession();
+  currentUser=null;
+  userData=null;
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+
+/* ═══════════════════════════════════════════════════════
+   APP INIT
+   ═══════════════════════════════════════════════════════ */
+function startApp(username){
+  currentUser=username;
+  const users=getUsers();
+  userData=users[username];
+
+  // Update streak
+  const today=new Date().toDateString();
+  if(userData.lastDate){
+    const last=new Date(userData.lastDate);
+    const diff=Math.floor((new Date(today)-last)/(1000*60*60*24));
+    if(diff>1)userData.streak=0;
+  }
+
+  // Recalc level
+  userData.level=0;
+  for(let i=LEVELS.length-1;i>=0;i--){if(userData.xp>=LEVELS[i].xp){userData.level=i;break;}}
+  saveUser(username,userData);
+
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.add('visible');
+
+  buildNav();
+  renderAll();
+}
+
+/* ═══════════════════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════════════════ */
+const TABS=[
+  {id:'inicio',icon:'🏠',label:'Inicio'},
+  {id:'actividades',icon:'📖',label:'Actividades'},
+  {id:'logros',icon:'🏆',label:'Logros'},
+  {id:'ranking',icon:'👑',label:'Ranking'},
+  {id:'perfil',icon:'📊',label:'Mi Progreso'}
+];
+
+function buildNav(){
+  document.getElementById('navBar').innerHTML=TABS.map((t,i)=>
+    `<button class="nav-t ${i===0?'on':''}" data-t="${t.id}">${t.icon} ${t.label}</button>`
+  ).join('');
+  document.querySelectorAll('.nav-t').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-t').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+    document.getElementById('s-'+b.dataset.t).classList.add('on');
+  }));
+}
+
+function goTab(id){
+  document.querySelectorAll('.nav-t').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-'+id).classList.add('on');
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER EVERYTHING
+   ═══════════════════════════════════════════════════════ */
+let catFilterVal='Todas';
+
+function renderAll(){
+  if(!userData)return;
+  const u=userData;
+  const lvl=LEVELS[u.level];
+  const nxt=LEVELS[Math.min(u.level+1,LEVELS.length-1)];
+  const pct=u.level>=LEVELS.length-1?100:((u.xp-lvl.xp)/(nxt.xp-lvl.xp))*100;
+
+  // Header
+  document.getElementById('hXP').textContent=u.xp;
+  document.getElementById('hStreak').textContent=u.streak;
+  document.getElementById('hLvl').textContent=u.level+1;
+  document.getElementById('hName').textContent=u.name.split(' ')[0];
+  document.getElementById('hAvatar').textContent=u.avatar||'🧒';
+
+  // Welcome
+  document.getElementById('wbGreeting').textContent=`¡Hola, ${u.name.split(' ')[0]}! 🌟`;
+  document.getElementById('wbStreak').textContent='🔥 '+u.streak;
+  document.getElementById('wbDone').textContent=u.done.length;
+
+  // XP
+  document.getElementById('xpBadge').textContent=`Nivel ${u.level+1} — ${lvl.name}`;
+  const bar=document.getElementById('xpBar');
+  bar.style.width=Math.min(pct,100)+'%';
+  bar.textContent=Math.round(pct)+'%';
+  document.getElementById('xpCur').textContent=u.xp+' XP';
+  document.getElementById('xpNext').textContent=nxt.xp;
+
+  // Home grid — recommended
+  const rec=ACTS.filter(a=>!u.done.includes(a.id)&&u.level>=a.unlock).slice(0,3);
+  renderGrid('homeGrid',rec.length?rec:ACTS.slice(0,3));
+
+  // All activities
+  renderCatFilter();
+  renderGrid('allGrid',catFilterVal==='Todas'?ACTS:ACTS.filter(a=>a.cat===catFilterVal));
+
+  // Badges
+  renderBadges();
+
+  // Leaderboard
+  renderLB();
+
+  // Stats
+  renderStats();
+}
+
+function renderCatFilter(){
+  const cats=['Todas',...new Set(ACTS.map(a=>a.cat))];
+  document.getElementById('catFilter').innerHTML=cats.map(c=>
+    `<button class="cat-btn ${c===catFilterVal?'on':''}" onclick="filterCat('${c}')">${c}</button>`
+  ).join('');
+}
+function filterCat(c){catFilterVal=c;renderAll();}
+
+function renderGrid(id,list){
+  const el=document.getElementById(id);
+  el.innerHTML=list.map(a=>{
+    const locked=userData.level<a.unlock;
+    const done=userData.done.includes(a.id);
+    const dl={easy:'Fácil',med:'Medio',hard:'Difícil'}[a.diff];
+    const dc={easy:'d-easy',med:'d-med',hard:'d-hard'}[a.diff];
+    const catColors={Animales:'#FF7043',Naturaleza:'#43A047',Aventuras:'#FF8F00',Valores:'#EC407A',Fantasía:'#7E57C2',Familia:'#FFB300'};
+    return `<div class="ac ${locked?'locked':''} ${done?'done':''}" onclick="${locked?'':`openAct('${a.id}')`}">
+      <span class="ac-cat" style="background:${catColors[a.cat]||'#999'}20;color:${catColors[a.cat]||'#999'}">${a.cat}</span>
+      <div class="ac-icon" style="background:${a.color}12">${a.icon}</div>
+      <h3>${a.title}</h3>
+      <p>${a.desc}</p>
+      <div class="ac-foot">
+        <span class="ac-xp">⭐ +${a.xp} XP</span>
+        <span class="ac-diff ${dc}">${dl}</span>
+      </div>
+      ${locked?`<div style="font-size:10px;color:var(--text-soft);margin-top:6px;">🔒 Nivel ${a.unlock+1}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderBadges(){
+  document.getElementById('badgeGrid').innerHTML=BADGES.map(b=>{
+    const ok=b.fn(userData);
+    return `<div class="badge ${ok?'':'lk'}"><span class="bi">${b.icon}</span><h4>${b.name}</h4><p>${b.desc}</p>${ok?'<p style="color:var(--green);font-weight:700;margin-top:3px;">✓ Obtenida</p>':''}</div>`;
+  }).join('');
+}
+
+function renderLB(){
+  const all=[{name:userData.name.split(' ')[0],avatar:userData.avatar||'🧒',xp:userData.xp,me:true},...CLASSMATES];
+  all.sort((a,b)=>b.xp-a.xp);
+  document.getElementById('lbList').innerHTML=all.map((p,i)=>
+    `<div class="lb-row ${p.me?'me':''}"><div class="lb-rk">${i+1}</div><div class="lb-av">${p.avatar}</div><div class="lb-nm">${p.name}${p.me?' (Tú)':''}</div><div class="lb-xp">⭐ ${p.xp}</div></div>`
+  ).join('');
+}
+
+function renderStats(){
+  const u=userData;
+  const tq=u.history.reduce((s,h)=>s+h.total,0);
+  const cq=u.history.reduce((s,h)=>s+h.correct,0);
+  const acc=tq?Math.round((cq/tq)*100):0;
+  document.getElementById('stGrid').innerHTML=`
+    <div class="st"><div class="si">⭐</div><div class="sv">${u.xp}</div><div class="sl">XP Total</div></div>
+    <div class="st"><div class="si">📖</div><div class="sv">${u.done.length}</div><div class="sl">Lecturas</div></div>
+    <div class="st"><div class="si">🎯</div><div class="sv">${acc}%</div><div class="sl">Precisión</div></div>
+    <div class="st"><div class="si">🔥</div><div class="sv">${u.streak}</div><div class="sl">Racha</div></div>
+    <div class="st"><div class="si">🏅</div><div class="sv">${LEVELS[u.level].name}</div><div class="sl">Rango</div></div>
+    <div class="st"><div class="si">✅</div><div class="sv">${cq}/${tq}</div><div class="sl">Correctas</div></div>
+  `;
+  const hl=document.getElementById('histList');
+  hl.innerHTML=u.history.length===0
+    ?'<p style="color:var(--text-soft);text-align:center;padding:28px;">Aún no has completado ninguna lectura. ¡Empieza tu aventura! 🚀</p>'
+    :u.history.slice().reverse().map(h=>`<div style="background:var(--bg-card);border-radius:var(--r-m);padding:14px 18px;box-shadow:var(--shadow-s);display:flex;justify-content:space-between;align-items:center;">
+      <div><strong>${h.title}</strong><div style="font-size:12px;color:var(--text-soft);margin-top:2px;">${h.correct}/${h.total} correctas · ${h.date||''}</div></div>
+      <span style="font-weight:800;color:var(--gold);">+${h.xpEarned} XP</span>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════
+   ACTIVITY MODAL
+   ═══════════════════════════════════════════════════════ */
+let curAct=null,ans={};
+
+function openAct(id){
+  curAct=ACTS.find(a=>a.id===id);
+  if(!curAct)return;
+  ans={};
+  document.getElementById('moTitle').textContent=curAct.icon+' '+curAct.title;
+  document.getElementById('moBody').innerHTML=`
+    <div class="rd-text">${curAct.text}</div>
+    <h3 style="font-family:'Baloo 2',cursive;font-size:17px;margin-bottom:14px;color:var(--purple);">🧠 Preguntas de Comprensión</h3>
+    ${curAct.qs.map((q,qi)=>`
+      <div class="q-block" id="qb-${qi}">
+        <h4>Pregunta ${qi+1}: ${q.q}</h4>
+        <div class="opts">${q.o.map((o,oi)=>`<button class="opt" data-qi="${qi}" data-oi="${oi}" onclick="selAns(${qi},${oi},this)">${o}</button>`).join('')}</div>
+        <div class="fb" id="fb-${qi}"></div>
+      </div>
+    `).join('')}
+    <button class="sub-btn" id="subBtn" onclick="submitAct()" disabled>✨ Enviar Respuestas</button>
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+
+function selAns(qi,oi,btn){
+  const bk=document.getElementById('qb-'+qi);
+  bk.querySelectorAll('.opt').forEach(b=>{b.classList.remove('pick');});
+  btn.classList.add('pick');
+  ans[qi]=oi;
+  if(Object.keys(ans).length===curAct.qs.length)document.getElementById('subBtn').disabled=false;
+}
+
+function submitAct(){
+  let correct=0;
+  curAct.qs.forEach((q,qi)=>{
+    const bk=document.getElementById('qb-'+qi);
+    const fb=document.getElementById('fb-'+qi);
+    const btns=bk.querySelectorAll('.opt');
+    btns.forEach(b=>b.style.pointerEvents='none');
+    if(ans[qi]===q.c){
+      correct++;
+      btns[ans[qi]].classList.add('ok');
+      fb.textContent='✅ ¡Correcto! ¡Muy bien!';
+      fb.className='fb show ok';
+    } else {
+      btns[ans[qi]].classList.add('no');
+      btns[q.c].classList.add('ok');
+      fb.textContent='❌ La respuesta correcta era: '+q.o[q.c];
+      fb.className='fb show bad';
+    }
+  });
+
+  const total=curAct.qs.length;
+  const ratio=correct/total;
+  const xpE=Math.round(curAct.xp*ratio);
+  const isPerfect=correct===total;
+
+  if(isPerfect)userData.perfects=(userData.perfects||0)+1;
+  if(!userData.done.includes(curAct.id))userData.done.push(curAct.id);
+
+  userData.xp+=xpE;
+  const today=new Date().toDateString();
+  if(userData.lastDate!==today){
+    const last=userData.lastDate?new Date(userData.lastDate):null;
+    const diff=last?Math.floor((new Date(today)-last)/(1000*60*60*24)):999;
+    userData.streak=diff===1?userData.streak+1:1;
+    userData.lastDate=today;
+  }
+
+  userData.history.push({title:curAct.title,correct,total,xpEarned:xpE,date:new Date().toLocaleDateString('es')});
+
+  let newLvl=0;
+  for(let i=LEVELS.length-1;i>=0;i--){if(userData.xp>=LEVELS[i].xp){newLvl=i;break;}}
+  const lvlUp=newLvl>userData.level;
+  userData.level=newLvl;
+  saveUser(currentUser,userData);
+
+  // Check new badges
+  const prevBadges=BADGES.filter(b=>b.fn({...userData,xp:userData.xp-xpE})).map(b=>b.id);
+  const newBadges=BADGES.filter(b=>b.fn(userData)&&!prevBadges.includes(b.id));
+
+  document.getElementById('subBtn').disabled=true;
+  document.getElementById('subBtn').textContent=`${correct}/${total} correctas — +${xpE} XP`;
+
+  setTimeout(()=>{
+    closeMo();
+    showReward(correct,total,xpE,lvlUp,newBadges);
+    renderAll();
+  },1500);
+}
+
+function closeMo(){document.getElementById('modal').classList.remove('open');}
+
+/* ═══════════════════════════════════════════════════════
+   REWARD
+   ═══════════════════════════════════════════════════════ */
+function showReward(correct,total,xp,lvlUp,newBadges){
+  const ratio=correct/total;
+  let title,msg;
+  if(ratio===1){title='¡PERFECTO! 🌟';msg='¡Respondiste todo correctamente!';}
+  else if(ratio>=0.66){title='¡Muy Bien! 🎉';msg='¡Gran trabajo! Sigue practicando.';}
+  else{title='¡Buen Intento! 💪';msg='Vuelve a intentarlo para mejorar.';}
+
+  if(lvlUp){title='🎊 ¡SUBISTE DE NIVEL!';msg=`Ahora eres ${LEVELS[userData.level].name}`;}
+
+  document.getElementById('rwTitle').textContent=title;
+  document.getElementById('rwXP').textContent=`+${xp} XP`;
+  document.getElementById('rwMsg').textContent=msg;
+
+  const bEl=document.getElementById('rwBadge');
+  if(newBadges.length>0){
+    bEl.style.display='block';
+    bEl.textContent='🏅 Nueva insignia: '+newBadges.map(b=>b.icon+' '+b.name).join(', ');
+  } else {
+    bEl.style.display='none';
+  }
+
+  document.getElementById('reward').classList.add('show');
+  if(ratio>=0.66)confetti();
+}
+
+function closeRw(){document.getElementById('reward').classList.remove('show');}
+
+function confetti(){
+  const cols=['#FF6D3F','#26C6A0','#8B6CEF','#F06292','#FFB300','#66BB6A','#42A5F5'];
+  for(let i=0;i<50;i++){
+    const c=document.createElement('div');
+    c.className='conf';
+    c.style.left=Math.random()*100+'vw';
+    c.style.top='-10px';
+    c.style.background=cols[Math.floor(Math.random()*cols.length)];
+    c.style.borderRadius=Math.random()>0.5?'50%':'2px';
+    c.style.width=(Math.random()*8+5)+'px';
+    c.style.height=(Math.random()*8+5)+'px';
+    c.style.animationDuration=(Math.random()*1.5+1.5)+'s';
+    c.style.animationDelay=Math.random()*0.7+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3500);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   AUTO-LOGIN IF SESSION EXISTS
+   ═══════════════════════════════════════════════════════ */
+(function(){
+  const sess=getSession();
+  if(sess&&getUser(sess)){startApp(sess);}
+})();
+</script>
+</body>
+</html>
